@@ -1,0 +1,37 @@
+name: Create release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -j -X -9 dist/unity-2018.4.2f1-facades-netstandard2.zip \
+            unityjit/Facades/netstandard.dll \
+            unityjit/Facades/System.Reflection.Emit.dll \
+            unityjit/Facades/System.Reflection.Emit.ILGeneration.dll \
+            unityjit/Facades/System.Reflection.Emit.Lightweight.dll \
+            unityjit/Facades/System.Reflection.TypeExtensions.dll
+          gh release delete latest --cleanup-tag --yes || true
+          git tag -d latest || true
+          git push --delete origin refs/tags/latest || true
+          git tag latest
+          git push --force origin refs/tags/latest
+          sleep 15
+          gh release create latest dist/* \
+            --verify-tag \
+            --title "Latest"
