@@ -20,12 +20,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -j -X -9 dist/unity-2018.4.2f1-facades-netstandard2.zip \
+          zip -j -X -9 dist/unity-2018.4.2f1-facades-netstandard.zip \
             unityjit/Facades/netstandard.dll \
             unityjit/Facades/System.Reflection.Emit.dll \
             unityjit/Facades/System.Reflection.Emit.ILGeneration.dll \
             unityjit/Facades/System.Reflection.Emit.Lightweight.dll \
-            unityjit/Facades/System.Reflection.TypeExtensions.dll
+            unityjit/Facades/System.Reflection.TypeExtensions.dll \
+            unityjit/Facades/System.ValueTuple.dll
           gh release delete latest --cleanup-tag --yes || true
           git tag -d latest || true
           git push --delete origin refs/tags/latest || true
